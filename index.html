@@ -648,6 +648,30 @@ ru:{
   semRel:"Отношения между формулами A и B",
   semRelNote:"Отношение определяется тем, какие пары значений (A, B) встречаются в общей таблице истинности. «+» — встречается, «—» — не встречается, «±» — может встречаться или нет.",
   semDnf:"Сокращённая, куайновская и минимальная ДНФ",
+  semZh:"Полином Жегалкина",
+  semZhDefs:[["Сложение по модулю 2","p⊕q истинно, когда истинно ровно одно из p, q; это та же связка, что и строгая дизъюнкция ⊻. Свойства: x⊕x = 0, x⊕0 = x, x⊕1 = ¬x; ⊕ коммутативно и ассоциативно, а ∧ дистрибутивно относительно ⊕."],
+    ["Моном","конъюнкция переменных без отрицаний, например pqr; пустой моном — константа 1."],
+    ["Полином Жегалкина","сумма по модулю 2 различных мономов, например 1⊕p⊕pq. Пустая сумма — константа 0."],
+    ["Теорема Жегалкина","каждая булева функция записывается полиномом Жегалкина, и притом единственным (с точностью до порядка мономов). Поэтому полином — каноническая форма: две формулы равносильны тогда и только тогда, когда их полиномы совпадают."]],
+  semZhHow:"Как построить полином",
+  semZhSteps:["Из СДНФ. Члены СДНФ попарно несовместны (в каждой строке истинен не больше чем один), поэтому ∨ между ними можно заменить на ⊕. Затем ¬x заменяется на 1⊕x, скобки раскрываются, и одинаковые мономы сокращаются парами, так как x⊕x = 0. Пример: p→q = ¬p¬q ∨ ¬pq ∨ pq = (1⊕p)(1⊕q) ⊕ (1⊕p)q ⊕ pq = 1⊕p⊕pq.",
+    "Методом треугольника. Выпишите вектор значений функции (строки 00…0, …, 11…1). Под ним запишите суммы по модулю 2 соседних значений, под этой строкой — снова суммы соседних, и так до одного числа. Левый край треугольника — коэффициенты мономов: k-й коэффициент относится к моному из переменных, которые равны 1 в двоичной записи номера k (номер 0 — константа 1). Для p→q: 1101 → 011 → 10 → 1; левый край 1, 0, 1, 1 — это коэффициенты при 1, q, p, pq, то есть 1⊕p⊕pq.",
+    "Методом неопределённых коэффициентов. Запишите полином с неизвестными коэффициентами при всех 2ⁿ мономах и подставляйте строки таблицы по порядку: на каждом шаге находится один новый коэффициент."],
+  semZhProps:[["Степень","наибольшее число переменных в мономе полинома."],
+    ["Линейная функция","функция, у которой полином имеет степень не больше 1, например p⊕q⊕1; это класс Поста L."],
+    ["Фиктивная переменная","переменная фиктивна тогда и только тогда, когда она не входит ни в один моном полинома."]],
+  semZhEx:"Примеры: ¬p = 1⊕p; p∧q = pq; p∨q = p⊕q⊕pq; p→q = 1⊕p⊕pq; p↔q = 1⊕p⊕q; p|q = 1⊕pq; p↓q = 1⊕p⊕q⊕pq.",
+  semKm:"Карта Карно",
+  semKmDefs:[["Карта Карно","таблица истинности, записанная прямоугольником: одни переменные задают строки, другие — столбцы, в клетке стоит значение функции. Для 2, 3 и 4 переменных это таблицы 2×2, 2×4 и 4×4."],
+    ["Код Грея","порядок строк и столбцов 00, 01, 11, 10, при котором соседние наборы отличаются значением одной переменной. Поэтому две соседние клетки карты — и крайние клетки строки или столбца, ведь карта склеивается в тор, — отличаются ровно одной переменной."],
+    ["Склейка","две соседние единицы pqr и pq¬r дают pq: переменная, которая меняется, выпадает. Так же прямоугольник из 2ᵏ клеток с единицами (1, 2, 4, 8…) задаёт элементарную конъюнкцию: в неё входят только переменные, постоянные во всём прямоугольнике."]],
+  semKmHow:"Как найти минимальную ДНФ по карте",
+  semKmSteps:["Обведите единицы прямоугольниками из 1, 2, 4 или 8 клеток; прямоугольник может переходить через край карты.",
+    "Берите прямоугольники как можно больше: каждый наибольший прямоугольник — простая импликанта, и чем он больше, тем короче конъюнкция.",
+    "Покройте все единицы как можно меньшим числом таких прямоугольников; прямоугольники могут пересекаться. Их конъюнкции, соединённые ∨, дают минимальную ДНФ.",
+    "Минимальная КНФ строится так же по нулям: прямоугольник нулей задаёт дизъюнкцию, в которую каждая постоянная переменная входит с отрицанием, если она равна в прямоугольнике 1."],
+  semKmEx:"Пример: pq ∨ ¬r. Строки — значения p, столбцы — значения qr в коде Грея. Единицы ¬r стоят в крайних столбцах 00 и 10 — они соседние через край и вместе дают ¬r; единицы строки p = 1 в столбцах 11 и 10 дают pq.",
+  semKmOpen:"открыть пример",
   semDnfDefs:[["Простая импликанта","элементарная конъюнкция, из которой следует формула, но не следует ни одна более короткая её часть."],
     ["Сокращённая ДНФ","дизъюнкция всех простых импликант."],
     ["ДНФ Куайна","дизъюнкция простых импликант, входящих хотя бы в одну минимальную ДНФ."],
@@ -860,6 +884,30 @@ en:{
   semRel:"Relations between formulas A and B",
   semRelNote:"A relation is determined by which pairs of values (A, B) occur in the common truth table. “+” occurs, “—” does not occur, “±” may or may not occur.",
   semDnf:"Abbreviated, Quine and minimal DNF",
+  semZh:"Zhegalkin polynomial",
+  semZhDefs:[["Addition modulo 2","p⊕q is true when exactly one of p, q is true; it is the same connective as exclusive or ⊻. Laws: x⊕x = 0, x⊕0 = x, x⊕1 = ¬x; ⊕ is commutative and associative, and ∧ distributes over ⊕."],
+    ["Monomial","a conjunction of variables without negations, e.g. pqr; the empty monomial is the constant 1."],
+    ["Zhegalkin polynomial","a sum modulo 2 of distinct monomials, e.g. 1⊕p⊕pq. The empty sum is the constant 0."],
+    ["Zhegalkin’s theorem","every Boolean function is written by a Zhegalkin polynomial, and by only one (up to the order of monomials). So the polynomial is a canonical form: two formulas are equivalent if and only if their polynomials coincide."]],
+  semZhHow:"How to build the polynomial",
+  semZhSteps:["From the full DNF. Its terms are pairwise incompatible (at most one is true in each row), so ∨ between them may be replaced by ⊕. Then ¬x is replaced by 1⊕x, brackets are expanded and equal monomials cancel in pairs, since x⊕x = 0. Example: p→q = ¬p¬q ∨ ¬pq ∨ pq = (1⊕p)(1⊕q) ⊕ (1⊕p)q ⊕ pq = 1⊕p⊕pq.",
+    "The triangle method. Write the vector of values (rows 00…0, …, 11…1). Below it write the sums modulo 2 of neighbouring values, below that again the sums of neighbours, down to a single number. The left edge of the triangle gives the coefficients: the k-th belongs to the monomial of the variables equal to 1 in the binary form of k (k = 0 is the constant 1). For p→q: 1101 → 011 → 10 → 1; the left edge 1, 0, 1, 1 gives the coefficients of 1, q, p, pq, i.e. 1⊕p⊕pq.",
+    "Undetermined coefficients. Write a polynomial with unknown coefficients for all 2ⁿ monomials and substitute the rows of the table in order: each step finds one more coefficient."],
+  semZhProps:[["Degree","the largest number of variables in a monomial of the polynomial."],
+    ["Linear function","a function whose polynomial has degree at most 1, e.g. p⊕q⊕1; this is Post’s class L."],
+    ["Dummy variable","a variable is dummy if and only if it occurs in no monomial of the polynomial."]],
+  semZhEx:"Examples: ¬p = 1⊕p; p∧q = pq; p∨q = p⊕q⊕pq; p→q = 1⊕p⊕pq; p↔q = 1⊕p⊕q; p|q = 1⊕pq; p↓q = 1⊕p⊕q⊕pq.",
+  semKm:"Karnaugh map",
+  semKmDefs:[["Karnaugh map","the truth table written as a rectangle: some variables give the rows, the others the columns, and a cell holds the value of the function. For 2, 3 and 4 variables these are 2×2, 2×4 and 4×4 tables."],
+    ["Gray code","the order 00, 01, 11, 10 of rows and columns, in which neighbouring assignments differ in one variable. So two neighbouring cells of the map — and the edge cells of a row or column, since the map wraps around like a torus — differ in exactly one variable."],
+    ["Merging","two neighbouring ones pqr and pq¬r give pq: the variable that changes drops out. In the same way a rectangle of 2ᵏ cells with ones (1, 2, 4, 8…) gives an elementary conjunction of just the variables that are constant over the whole rectangle."]],
+  semKmHow:"How to read the minimal DNF off the map",
+  semKmSteps:["Enclose the ones in rectangles of 1, 2, 4 or 8 cells; a rectangle may cross the edge of the map.",
+    "Take the rectangles as large as possible: each largest rectangle is a prime implicant, and the larger it is, the shorter the conjunction.",
+    "Cover all the ones with as few such rectangles as possible; they may overlap. Their conjunctions joined by ∨ give a minimal DNF.",
+    "A minimal CNF is built the same way from the zeros: a rectangle of zeros gives a disjunction in which each constant variable is negated if it equals 1 in the rectangle."],
+  semKmEx:"Example: pq ∨ ¬r. Rows are the values of p, columns the values of qr in Gray code. The ones of ¬r stand in the edge columns 00 and 10 — they are neighbours across the edge and together give ¬r; the ones of the row p = 1 in columns 11 and 10 give pq.",
+  semKmOpen:"open the example",
   semDnfDefs:[["Prime implicant","an elementary conjunction that entails the formula, while no shorter part of it does."],
     ["Abbreviated DNF","the disjunction of all prime implicants."],
     ["Quine DNF","the disjunction of the prime implicants that occur in at least one minimal DNF."],
@@ -2836,6 +2884,16 @@ function buildSemantics(){
   h+="<h3>"+esc(lang.semDnf)+"</h3>"+dl(lang.semDnfDefs)+"<p>"+esc(lang.semDnfEx)+" <a href=\""+esc("?f="+encodeURIComponent(exF))+"\">"+esc(lang.semDnfOpen)+"</a></p>"+dl(lang.semDnfRows)+"<p>"+esc(lang.semDnfNote)+"</p>";
   const exG="(p∨¬q∨¬r)∧(¬p∨¬r∨¬s)∧(¬p∨q∨s)∧(¬p∨¬q∨¬s)";
   h+="<h3>"+esc(lang.semCnf)+"</h3>"+dl(lang.semCnfDefs)+"<p>"+esc(lang.semCnfEx)+" <a href=\""+esc("?f="+encodeURIComponent(exG))+"\">"+esc(lang.semDnfOpen)+"</a></p>"+dl(lang.semCnfRows)+"<p>"+esc(lang.semCnfNote)+"</p>";
+  // Zhegalkin polynomial
+  h+="<h3>"+esc(lang.semZh)+"</h3>"+dl(lang.semZhDefs)+"<p><b>"+esc(lang.semZhHow)+"</b></p><ol class=\"algo\">"+lang.semZhSteps.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ol>"+
+    dl(lang.semZhProps)+"<p>"+esc(lang.semZhEx)+"</p>";
+  // Karnaugh map, with the example pq ∨ ¬r drawn
+  const exK="p∧q∨¬r",fK=(p,q,r)=>p&&q||!r,G=["00","01","11","10"];
+  let km="<table class=\"kmap\"><thead><tr><th class=\"kcorner\">p \\ qr</th>"+G.map(c=>"<th>"+[...c].map(x=>esc(sym(x==="1"))).join("")+"</th>").join("")+"</tr></thead><tbody>";
+  [0,1].forEach(pv=>{km+="<tr><th>"+esc(sym(pv===1))+"</th>"+G.map(c=>{const b=fK(pv===1,c[0]==="1",c[1]==="1");return "<td class=\"v"+(b?1:0)+"\">"+esc(sym(b))+"</td>"}).join("")+"</tr>"});
+  km+="</tbody></table>";
+  h+="<h3>"+esc(lang.semKm)+"</h3>"+dl(lang.semKmDefs)+"<p><b>"+esc(lang.semKmHow)+"</b></p><ol class=\"algo\">"+lang.semKmSteps.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ol>"+
+    "<div class=\"tw\">"+km+"</div><p>"+esc(lang.semKmEx)+" <a href=\""+esc("?f="+encodeURIComponent(exK))+"\">"+esc(lang.semKmOpen)+"</a></p>";
   $("sem").innerHTML=h;
 }
 function applyLang(){
