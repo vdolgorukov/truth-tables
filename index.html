@@ -756,7 +756,7 @@ ru:{
     nf:"СДНФ строится по строкам таблицы, где формула истинна, СКНФ — по строкам, где она ложна. Запись pq означает конъюнкцию p∧q, черта над переменной — её отрицание. В полиноме Жегалкина ⊕ — сложение по модулю 2 (строгая дизъюнкция).",
     post:"Классы Поста: T₀ — сохраняющие 0 (f(0,…,0)=0), T₁ — сохраняющие 1 (f(1,…,1)=1), S — самодвойственные (f(x̄₁,…,x̄ₙ)=¬f(x₁,…,xₙ)), M — монотонные, L — линейные (полином Жегалкина не выше первой степени). По теореме Поста система функций полна тогда и только тогда, когда она не содержится целиком ни в одном из пяти классов."},
   hintBtn:"Подсказать", shareTest:"Ссылка в режиме контрольной", shareTestDone:"Ссылка в режиме контрольной скопирована",
-  testNote:"Контрольное задание: формула и настройки заданы преподавателем, подсказки и ответы отключены.",
+  testNote:"Контрольное задание: формула и настройки заданы преподавателем, подсказки и ответы отключены. «Проверить» сообщает только число ошибок, а на вопрос после таблицы можно ответить один раз.",
   ex:{row:r=>"Строка "+r, so:"Значит,", yours:"У вас:", var:"Значение переменной берётся из левой части", "const":"Значение константы не зависит от строки",
     not:"Отрицание меняет значение на противоположное",
     op:{"∧":(a,b)=>"Конъюнкция истинна, только когда истинны обе части","∨":(a,b)=>"Дизъюнкция ложна, только когда ложны обе части",
@@ -810,7 +810,7 @@ ru:{
   missing:"Пропущены наборы",
   noteDup:i=>"повторяет строку "+i,
   noteEmpty:"набор не заполнен",
-  hidden:"Подсветка появится после нажатия «Проверить».",
+  hidden:"Подсветка появится после нажатия «Проверить».", hiddenTest:"После нажатия «Проверить» появится число ошибок.",
   done:"Таблица построена верно.",
   taut:"Формула — тавтология: она истинна во всех строках.",
   contr:"Формула — противоречие: она ложна во всех строках.",
@@ -992,7 +992,7 @@ en:{
     nf:"The full DNF is built from the rows where the formula is true, the full CNF from the rows where it is false. pq stands for the conjunction p∧q and a bar over a variable for its negation. In the Zhegalkin polynomial ⊕ is addition mod 2 (exclusive or).",
     post:"Post’s classes: T₀ preserve 0 (f(0,…,0)=0), T₁ preserve 1 (f(1,…,1)=1), S self-dual (f(x̄₁,…,x̄ₙ)=¬f(x₁,…,xₙ)), M monotone, L linear (Zhegalkin polynomial of degree at most 1). By Post’s theorem a set of functions is complete exactly when it is not contained in any one of the five classes."},
   hintBtn:"Hint", shareTest:"Link for a test", shareTestDone:"Test link copied",
-  testNote:"Test task: the formula and settings are set by the teacher; hints and answers are turned off.",
+  testNote:"Test task: the formula and settings are set by the teacher; hints and answers are turned off. “Check” reports only the number of mistakes, and the question after the table can be answered once.",
   ex:{row:r=>"Row "+r, so:"So", yours:"Yours:", var:"A variable takes its value from the left side", "const":"A constant has the same value in every row",
     not:"Negation flips the value",
     op:{"∧":(a,b)=>"A conjunction is true only when both parts are true","∨":(a,b)=>"A disjunction is false only when both parts are false",
@@ -1046,7 +1046,7 @@ en:{
   missing:"Missing assignments",
   noteDup:i=>"repeats row "+i,
   noteEmpty:"assignment not filled in",
-  hidden:"Highlighting appears after you press “Check”.",
+  hidden:"Highlighting appears after you press “Check”.", hiddenTest:"After you press “Check”, the number of mistakes appears.",
   done:"The table is correct.",
   taut:"The formula is a tautology: it is true in every row.",
   contr:"The formula is a contradiction: it is false in every row.",
@@ -1510,6 +1510,7 @@ function applyUrlSettings(P){
   if((v=g("nb",["1","0"])))S.negBar=v==="1";
   if((v=g("lang",["ru","en"])))S.lang=v;
   S.test=P.get("mode")==="test";
+  if(S.test){S.reveal=false;S.askKind=true}
 }
 function setModel(m,restore){
   S.perm=null;S.hintKey=null;if($("explain"))showExplain("");
@@ -1681,11 +1682,11 @@ function analyze(){
 }
 
 function update(){
-  const m=S.model,A=analyze(),lang=L(),marks=S.checked;
+  const m=S.model,A=analyze(),lang=L(),marks=S.checked,cellMarks=marks&&!S.test; // test mode: counts only
   const trs=table.tBodies[0].rows;
   A.rows.forEach((row,r)=>{
     const tr=trs[r];
-    const isDup=!!(marks&&(row.dupOf!=null||row.dupHead));
+    const isDup=!!(cellMarks&&(row.dupOf!=null||row.dupHead));
     tr.classList.toggle("dup",isDup);
     m.vars.forEach((_,j)=>{
       const td=S.cells[r]["L"+j];
@@ -1708,21 +1709,21 @@ function update(){
     A.sl.forEach(x=>{
       const td=S.cells[r][x.td];
       paint(td.firstChild,store(x.s)[r][x.c]);
-      const st=marks?row.cells[x.td]:null;
+      const st=cellMarks?row.cells[x.td]:null;
       td.classList.toggle("ok",st==="ok");td.classList.toggle("err",st==="err");
     });
     const note=tr.lastElementChild;
     note.className="note";
     // entailment: rows where all premises are true, and among them the counterexamples
-    const shown=marks&&A.done&&(S.quiz.checked||S.reveal);
+    const shown=cellMarks&&A.done&&(S.quiz.checked||S.reveal);
     const isCounter=shown&&A.counter.includes(r+1);
     const isPrem=shown&&m.entail&&m.groups.length>1&&A.premRows.includes(r+1);
     tr.classList.toggle("counter",isCounter);
     tr.classList.toggle("prem",isPrem&&!isCounter);
     if(isCounter)note.textContent=lang.noteCounter;
     else if(isPrem)note.textContent="";
-    else if(marks&&row.dupOf!=null)note.textContent=lang.noteDup(row.dupOf+1);
-    else if(S.checked&&!row.complete){note.textContent=lang.noteEmpty;note.className="note info"}
+    else if(cellMarks&&row.dupOf!=null)note.textContent=lang.noteDup(row.dupOf+1);
+    else if(cellMarks&&!row.complete){note.textContent=lang.noteEmpty;note.className="note info"}
     else note.textContent="";
   });
 
@@ -1736,12 +1737,12 @@ function update(){
   }
   if(marks)h+=A.errors?"<span class=\"plaque err\"><span aria-hidden=\"true\">⚠</span> "+esc(lang.errs(A.errors))+"</span>"
                        :"<span class=\"pill ok\">✓ "+esc(lang.errs(0))+"</span>";
-  if(marks&&!S.auto&&A.missing.length&&(A.allLeft||S.checked)&&m.vars.length){
+  if(cellMarks&&!S.auto&&A.missing.length&&(A.allLeft||S.checked)&&m.vars.length){
     const list=A.missing.slice(0,24).map(key=>"("+key.split("").map(b=>sym(b==="1")).join(", ")+")");
     const more=A.missing.length>24?" … ("+A.missing.length+")":"";
     h+="<div class=\"missing\">"+esc(lang.missing)+" <span class=\"mono\">("+esc(m.vars.join(", "))+")</span>: <span class=\"mono\">"+esc(list.join("  ")+more)+"</span></div>";
   }
-  if(!marks)h+="<div class=\"muted-line\">"+esc(lang.hidden)+"</div>";
+  if(!marks)h+="<div class=\"muted-line\">"+esc(S.test?lang.hiddenTest:lang.hidden)+"</div>";
   // counters stay above the table; the verdict goes under it
   const counters=h;h="";
   if(marks&&A.done)h=verdictHtml(A);
@@ -1761,8 +1762,9 @@ function verdictHtml(A){
   // the kind of formula has its own setting; entailment and relations share "reveal"
   if(S.model.entail?S.reveal:S.reveal&&!S.askKind)return answerHtml(A);
   const m=S.model,lang=L(),Q=S.quiz,f=x=>"<span class=\"mono\">"+esc(x)+"</span>";
-  const optCls=(chosen,correct)=>"qopt"+(!Q.checked?"":chosen&&correct?" right":chosen?" wrong":correct?" missed":"");
-  const btn=Q.checked?"<button type=\"button\" class=\"btn sm\" id=\"q-retry\">"+esc(lang.qRetry)+"</button>"
+  const T=S.test; // test mode: a single attempt, and only whether each answer is right
+  const optCls=(chosen,correct)=>"qopt"+(!Q.checked||T?"":chosen&&correct?" right":chosen?" wrong":correct?" missed":"");
+  const btn=Q.checked?(T?"":"<button type=\"button\" class=\"btn sm\" id=\"q-retry\">"+esc(lang.qRetry)+"</button>")
                      :"<button type=\"button\" class=\"btn sm primary\" id=\"q-check\">"+esc(lang.qCheck)+"</button>";
   let b="<b class=\"done\"><span aria-hidden=\"true\">✓</span> "+esc(lang.done)+"</b>";
   if(m.entail){
@@ -1775,7 +1777,7 @@ function verdictHtml(A){
     if(Q.checked){
       const ok=Q.entail===holds;
       const t=noPrem?(holds?lang.validYes:lang.validNo(A.counter)):(holds?lang.entailYes(A.premRows):lang.entailNo(A.counter));
-      b+="<div class=\"qres "+(ok?"ok":"bad")+"\"><b>"+esc(ok?lang.qRight:lang.qWrong)+"</b> "+esc(t)+"</div>";
+      b+="<div class=\"qres "+(ok?"ok":"bad")+"\"><b>"+esc(ok?lang.qRight:lang.qWrong)+"</b>"+(T?"":" "+esc(t))+"</div>";
     }
     return "<div class=\"banner\">"+b+btnRow(btn)+"</div></div>";
   }
@@ -1792,7 +1794,7 @@ function verdictHtml(A){
         h+="<label class=\""+optCls(got===o,want===o)+"\"><input type=\"radio\" name=\"q-kind-"+i+"\" value=\""+o+"\""+(got===o?" checked":"")+(Q.checked?" disabled":"")+"> "+esc(lang.kindName[o])+"</label>";
       });
       h+="</div>";
-      if(Q.checked)h+="<div class=\"qres "+(ok?"ok":"bad")+"\"><b>"+esc(ok?lang.qRight:lang.qWrong)+"</b> "+esc(kindText(i))+"</div>";
+      if(Q.checked)h+="<div class=\"qres "+(ok?"ok":"bad")+"\"><b>"+esc(ok?lang.qRight:lang.qWrong)+"</b>"+(T?"":" "+esc(kindText(i)))+"</div>";
       h+="</fieldset>";
     });
     return h+"</div>";
@@ -1830,14 +1832,15 @@ function verdictHtml(A){
     if(Q.checked){
       const why=rs.map(r=>"<b>"+esc(lang.rel[r.kind])+"</b> — "+(r.kind==="sub"?fm(r.dir>0?A_:B_)+" ⊨ "+fm(r.dir>0?B_:A_)+", "+esc(lang.notBack):esc(lang.relWhy[r.kind]))).join("; ");
       const relName=o=>o==="sub1"?esc(lang.rel.sub)+" "+fm(A_+" ⊨ "+B_):o==="sub-1"?esc(lang.rel.sub)+" "+fm(B_+" ⊨ "+A_):esc(lang.rel[o]);
-      if(part){
+      if(T)b+="<div class=\"qres "+(ok?"ok":part?"part":"bad")+"\"><b>"+esc(ok?lang.qRight:part?lang.qPartial:lang.qWrong)+"</b></div>";
+      else if(part){
         const miss=[...exp].filter(x=>!got.has(x)).map(relName).join(", ");
         b+="<div class=\"qres part\"><b>"+esc(lang.qPartial)+"</b> "+esc(lang.qMissing)+" "+miss+". "+esc(lang.qAnswer)+" "+why+"</div>";
       }else b+="<div class=\"qres "+(ok?"ok":"bad")+"\"><b>"+esc(ok?lang.qRight:lang.qWrong)+"</b> "+(ok?"":esc(lang.qAnswer)+" ")+why+"</div>";
     }
     b+="</fieldset>";
   }
-  if(Q.checked)b+="<div class=\"qscore\">"+(S.askKind?esc(lang.qKindScore(kindRight,m.groups.length))+" ":"")+esc(lang.qScore(right,total)+(partial?" "+lang.qPartScore(partial):""))+"</div><div>"+esc(A.jointRows.length?lang.joint(A.jointRows):lang.noJoint)+"</div>";
+  if(Q.checked)b+="<div class=\"qscore\">"+(S.askKind?esc(lang.qKindScore(kindRight,m.groups.length))+" ":"")+esc(lang.qScore(right,total)+(partial?" "+lang.qPartScore(partial):""))+"</div>"+(T?"":"<div>"+esc(A.jointRows.length?lang.joint(A.jointRows):lang.noJoint)+"</div>");
   return "<div class=\"banner\">"+b+btnRow(btn)+"</div></div>";
 }
 /* the same verdict with the answers shown at once (setting "show at once") */
@@ -2796,7 +2799,7 @@ function reportHref(){
   return "mailto:vdolgorukov+truthtable@gmail.com?subject="+encodeURIComponent(lang.reportSubject)+"&body="+encodeURIComponent(lang.reportBody(f));
 }
 ["pointerdown","focus","click"].forEach(ev=>$("report").addEventListener(ev,()=>{$("report").href=reportHref()}));
-$("check").addEventListener("click",()=>{S.checked=true;S.hintKey=null;update();S.errIdx=-1;showError(0)});
+$("check").addEventListener("click",()=>{S.checked=true;S.hintKey=null;update();S.errIdx=-1;if(!S.test)showError(0)});
 $("clear").addEventListener("click",()=>{S.checked=false;S.quiz=newQuiz();S.lastFilled=null;S.hintKey=null;showExplain("");emptyGrids();update();saveProgress()});
 $("solve").addEventListener("click",()=>{
   const m=S.model;
