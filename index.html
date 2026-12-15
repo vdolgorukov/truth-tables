@@ -145,6 +145,8 @@ h2{font-size:1.05rem;font-weight:700;margin:0}
 
 details{border-top:1px solid var(--rule);padding-top:.6rem}
 summary{cursor:pointer;color:var(--accent);width:max-content;max-width:100%}
+details{min-width:0}
+details *,details *::before,details *::after{box-sizing:border-box}
 .help{margin-top:.6rem;display:grid;gap:.8rem;font-size:.95rem}
 .help p{margin:0;max-width:70ch}
 .help-wrap{overflow-x:auto}
@@ -1181,9 +1183,10 @@ function tokenize(s){
       i+=m[0].length;continue;
     }
     if(ch==="v"){out.push({k:"op",v:"∨",pos:i,len:1});i++;continue}
-    const mv=/^([A-Za-zА-Яа-яЁё])(?:_?\{?(\d+)\}?|([₀-₉]+))?/.exec(s.slice(i));
+    // an index: p1, p_1, p_{1} or p₁ (a closing brace only together with an opening one)
+    const mv=/^([A-Za-zА-Яа-яЁё])(?:_?\{(\d+)\}|_?(\d+)|([₀-₉]+))?/.exec(s.slice(i));
     if(mv){
-      const idx=mv[2]||(mv[3]?fromSub(mv[3]):"");
+      const idx=mv[2]||mv[3]||(mv[4]?fromSub(mv[4]):"");
       out.push({k:"var",name:mv[1]+toSub(idx),pos:i,len:mv[0].length});
       i+=mv[0].length;continue;
     }
@@ -1261,6 +1264,7 @@ function showH(n){
     default:return w(n.a,n.op)+(omit&&n.op==="∧"?"":esc(n.op))+w(n.b,n.op);
   }
 }
+const fm=h=>"<span class=\"mono\">"+h+"</span>";
 const fH=n=>"<span class=\"mono\">"+showH(n)+"</span>";
 // the whole task (several formulas or an entailment) for display
 function modelH(m){
@@ -1480,7 +1484,7 @@ function taskUrl(text,withSettings,test,over){
   const here=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?location.origin+location.pathname:PAGES_URL;
   let q="?f="+encodeURIComponent(text);
   if(withSettings){
-    const p={n:S.notation,lay:S.layout,c:S.cols,l:S.auto?"auto":"manual",o:S.order,r:S.reveal?"show":"ask",k:S.askKind?"ask":"show",x:S.extraOps?"1":"0",lang:S.lang};
+    const p={n:S.notation,lay:S.layout,c:S.cols,l:S.auto?"auto":"manual",o:S.order,r:S.reveal?"show":"ask",k:S.askKind?"ask":"show",x:S.extraOps?"1":"0",ao:S.omitAnd?"1":"0",nb:S.negBar?"1":"0",lang:S.lang};
     if(S.notation==="custom"){p.tv=S.custT;p.fv=S.custF}
     if(test)p.mode="test";
     Object.assign(p,over||{});
@@ -1502,6 +1506,8 @@ function applyUrlSettings(P){
   if((v=g("r",["show","ask"])))S.reveal=v==="show";
   if((v=g("k",["ask","show"])))S.askKind=v==="ask";
   if((v=g("x",["1","0"])))S.extraOps=v==="1";
+  if((v=g("ao",["1","0"])))S.omitAnd=v==="1";
+  if((v=g("nb",["1","0"])))S.negBar=v==="1";
   if((v=g("lang",["ru","en"])))S.lang=v;
   S.test=P.get("mode")==="test";
 }
@@ -1809,21 +1815,21 @@ function verdictHtml(A){
   b+="<div class=\"quiz\"><div class=\"q\">"+esc(lang.qRelHead)+"</div>";
   let right=0,total=0,partial=0;
   for(let i=0;i<m.groups.length;i++)for(let j=i+1;j<m.groups.length;j++){
-    const key=i+"-"+j,A_=m.groups[i].text,B_=m.groups[j].text;
+    const key=i+"-"+j,A_=showH(m.groups[i].ast),B_=showH(m.groups[j].ast);
     const rs=relations(A.vecs[i],A.vecs[j]),exp=new Set(rs.map(relKey)),got=Q.rel[key]||new Set();
     const ok=got.size===exp.size&&[...got].every(x=>exp.has(x));
     // only correct relations ticked, but not all of them
     const part=!ok&&got.size>0&&[...got].every(x=>exp.has(x));
     total++;if(ok)right++;if(part)partial++;
-    b+="<fieldset class=\"pair"+(Q.checked?(ok?" ok":part?" part":" bad"):"")+"\"><legend>"+f(A_)+" "+esc(lang.and)+" "+f(B_)+"</legend><div class=\"opts\">";
+    b+="<fieldset class=\"pair"+(Q.checked?(ok?" ok":part?" part":" bad"):"")+"\"><legend>"+fm(A_)+" "+esc(lang.and)+" "+fm(B_)+"</legend><div class=\"opts\">";
     REL_OPTS.forEach(o=>{
-      const label=o==="sub1"?esc(lang.rel.sub)+": "+f(A_+" ⊨ "+B_):o==="sub-1"?esc(lang.rel.sub)+": "+f(B_+" ⊨ "+A_):esc(lang.rel[o]);
+      const label=o==="sub1"?esc(lang.rel.sub)+": "+fm(A_+" ⊨ "+B_):o==="sub-1"?esc(lang.rel.sub)+": "+fm(B_+" ⊨ "+A_):esc(lang.rel[o]);
       b+="<label class=\""+optCls(got.has(o),exp.has(o))+"\"><input type=\"checkbox\" data-pair=\""+key+"\" value=\""+o+"\""+(got.has(o)?" checked":"")+(Q.checked?" disabled":"")+"> "+label+"</label>";
     });
     b+="</div>";
     if(Q.checked){
-      const why=rs.map(r=>"<b>"+esc(lang.rel[r.kind])+"</b> — "+(r.kind==="sub"?f(r.dir>0?A_:B_)+" ⊨ "+f(r.dir>0?B_:A_)+", "+esc(lang.notBack):esc(lang.relWhy[r.kind]))).join("; ");
-      const relName=o=>o==="sub1"?esc(lang.rel.sub)+" "+f(A_+" ⊨ "+B_):o==="sub-1"?esc(lang.rel.sub)+" "+f(B_+" ⊨ "+A_):esc(lang.rel[o]);
+      const why=rs.map(r=>"<b>"+esc(lang.rel[r.kind])+"</b> — "+(r.kind==="sub"?fm(r.dir>0?A_:B_)+" ⊨ "+fm(r.dir>0?B_:A_)+", "+esc(lang.notBack):esc(lang.relWhy[r.kind]))).join("; ");
+      const relName=o=>o==="sub1"?esc(lang.rel.sub)+" "+fm(A_+" ⊨ "+B_):o==="sub-1"?esc(lang.rel.sub)+" "+fm(B_+" ⊨ "+A_):esc(lang.rel[o]);
       if(part){
         const miss=[...exp].filter(x=>!got.has(x)).map(relName).join(", ");
         b+="<div class=\"qres part\"><b>"+esc(lang.qPartial)+"</b> "+esc(lang.qMissing)+" "+miss+". "+esc(lang.qAnswer)+" "+why+"</div>";
@@ -1852,9 +1858,9 @@ function relList(A){
   const m=S.model,lang=L(),f=x=>"<span class=\"mono\">"+esc(x)+"</span>";
   let b="<div>"+esc(lang.relHead)+"</div><ul class=\"rel\">";
   for(let i=0;i<m.groups.length;i++)for(let j=i+1;j<m.groups.length;j++){
-    const A_=m.groups[i].text,B_=m.groups[j].text;
-    b+="<li>"+f(A_)+" "+esc(lang.and)+" "+f(B_)+": "+relations(A.vecs[i],A.vecs[j]).map(r=>
-      "<b>"+esc(lang.rel[r.kind])+"</b> — "+(r.kind==="sub"?f(r.dir>0?A_:B_)+" ⊨ "+f(r.dir>0?B_:A_)+", "+esc(lang.notBack):esc(lang.relWhy[r.kind]))).join("; ")+"</li>";
+    const A_=showH(m.groups[i].ast),B_=showH(m.groups[j].ast);
+    b+="<li>"+fm(A_)+" "+esc(lang.and)+" "+fm(B_)+": "+relations(A.vecs[i],A.vecs[j]).map(r=>
+      "<b>"+esc(lang.rel[r.kind])+"</b> — "+(r.kind==="sub"?fm(r.dir>0?A_:B_)+" ⊨ "+fm(r.dir>0?B_:A_)+", "+esc(lang.notBack):esc(lang.relWhy[r.kind]))).join("; ")+"</li>";
   }
   return b+"</ul>"+esc(A.jointRows.length?lang.joint(A.jointRows):lang.noJoint);
 }
@@ -1938,7 +1944,9 @@ table.addEventListener("keydown",e=>{
   let v;
   if(TRUE_KEYS.includes(e.key))v=true;else if(FALSE_KEYS.includes(e.key))v=false;
   else if(S.notation==="custom"&&e.key.length===1){
-    const k=e.key.toLowerCase(),t=S.custT[0].toLowerCase(),f=S.custF[0].toLowerCase();
+    // "−" (minus) and "–" are typed as a hyphen
+    const norm=c=>c.toLowerCase().replace(/[−–—]/,"-");
+    const k=norm(e.key),t=norm(S.custT[0]),f=norm(S.custF[0]);
     if(t!==f){if(k===t)v=true;else if(k===f)v=false}
   }
   if(v!==undefined){
@@ -1965,8 +1973,10 @@ function explainHtml(s,r,c,hint){ // hint: explain the rule only, without the re
   let parts="",rule;
   if(n.t==="var")rule=lang.ex.var;
   else if(n.t==="const")rule=lang.ex["const"];
-  else if(n.t==="not"){const a=ev(n.a,env);parts=fH(n.a)+" = "+V(a)+". ";rule=lang.ex.not}
-  else{const a=ev(n.a,env),b=ev(n.b,env);parts=fH(n.a)+" = "+V(a)+", "+fH(n.b)+" = "+V(b)+". ";rule=lang.ex.op[n.op](a,b)}
+  // the values of the parts; a variable's value is already given with the row
+  const partsOf=xs=>{const l=xs.filter(x=>x.t!=="var").map(x=>fH(x)+" = "+V(ev(x,env)));return l.length?l.join(", ")+". ":""};
+  if(n.t==="not"){parts=partsOf([n.a]);rule=lang.ex.not}
+  else if(n.t==="bin"){const a=ev(n.a,env),b=ev(n.b,env);parts=partsOf([n.a,n.b]);rule=lang.ex.op[n.op](a,b)}
   const st=store(s)[r][c];
   if(hint)return "<b>"+esc(lang.ex.row(r+1))+", "+"</b>"+fH(n)+" ("+m.vars.map(v=>f(v)+" = "+V(env[v])).join(", ")+"). "+(st!=null&&st!==val?esc(lang.ex.wrongHere)+" ":"")+parts+esc(rule)+".";
   return "<b>"+esc(lang.ex.row(r+1))+"</b> ("+m.vars.map(v=>f(v)+" = "+V(env[v])).join(", ")+"). "+parts+esc(rule)+". "+esc(lang.ex.so)+" "+fH(n)+" = "+V(val)+"."+
@@ -2519,7 +2529,7 @@ function drawVenn(cv,ast){
 let trKey="";
 function renderTransforms(){
   if(!S.model||!$("tr-details").open)return;
-  const key=S.lang+"|"+S.trTab+"|"+S.model.text;if(key===trKey)return;trKey=key;
+  const key=S.lang+"|"+S.trTab+"|"+S.model.text+"|"+S.notation+"|"+S.custT+"|"+S.custF;if(key===trKey)return;trKey=key;
   const lang=L(),f=x=>"<span class=\"mono\">"+esc(x)+"</span>";
   const list=(arr,sep,none)=>{
     if(!arr.length)return "<span class=\"none\">"+esc(none)+"</span>";
